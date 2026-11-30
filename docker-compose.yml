@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    ports: ["8000:80"]
+    ports: ["8080:80"]
     volumes: [".:/var/www/html"]
     depends_on: [db]
     environment:
