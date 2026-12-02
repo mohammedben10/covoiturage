@@ -21,15 +21,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180)]
     private ?string $email = null;
 
-    /**
-     * @var list<string> The user roles
-     */
+    /** @var list<string> The user roles */
     #[ORM\Column]
     private array $roles = [];
 
-    /**
-     * @var string The hashed password
-     */
+    /** @var string The hashed password */
     #[ORM\Column]
     private ?string $password = null;
 
@@ -51,31 +47,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
+    /** @var Collection<int, Vehicle> */
+    #[ORM\OneToMany(mappedBy: 'owner', targetEntity: Vehicle::class)]
+    private Collection $vehicles;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->vehicles = new ArrayCollection();
     }
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+    public function getId(): ?int { return $this->id; }
 
-    public function getEmail(): ?string
-    {
-        return $this->email;
-    }
+    public function getEmail(): ?string { return $this->email; }
+    public function setEmail(string $email): static { $this->email = $email; return $this; }
 
-    public function setEmail(string $email): static
-    {
-        $this->email = $email;
-        return $this;
-    }
-
-    public function getUserIdentifier(): string
-    {
-        return (string) $this->email;
-    }
+    public function getUserIdentifier(): string { return (string) $this->email; }
 
     public function getRoles(): array
     {
@@ -83,23 +70,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $roles[] = 'ROLE_USER';
         return array_unique($roles);
     }
+    public function setRoles(array $roles): static { $this->roles = $roles; return $this; }
 
-    public function setRoles(array $roles): static
-    {
-        $this->roles = $roles;
-        return $this;
-    }
-
-    public function getPassword(): ?string
-    {
-        return $this->password;
-    }
-
-    public function setPassword(string $password): static
-    {
-        $this->password = $password;
-        return $this;
-    }
+    public function getPassword(): ?string { return $this->password; }
+    public function setPassword(string $password): static { $this->password = $password; return $this; }
 
     public function __serialize(): array
     {
@@ -113,69 +87,43 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
     }
 
-    public function getFirstName(): ?string
-    {
-        return $this->firstName;
-    }
+    public function getFirstName(): ?string { return $this->firstName; }
+    public function setFirstName(string $firstName): static { $this->firstName = $firstName; return $this; }
 
-    public function setFirstName(string $firstName): static
+    public function getLastName(): ?string { return $this->lastName; }
+    public function setLastName(string $lastName): static { $this->lastName = $lastName; return $this; }
+
+    public function getPhone(): ?string { return $this->phone; }
+    public function setPhone(?string $phone): static { $this->phone = $phone; return $this; }
+
+    public function getAverageRating(): ?float { return $this->averageRating; }
+    public function setAverageRating(?float $averageRating): static { $this->averageRating = $averageRating; return $this; }
+
+    public function isVerifiedDriver(): ?bool { return $this->isVerifiedDriver; }
+    public function setIsVerifiedDriver(bool $isVerifiedDriver): static { $this->isVerifiedDriver = $isVerifiedDriver; return $this; }
+
+    public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static { $this->createdAt = $createdAt; return $this; }
+
+    /** @return Collection<int, Vehicle> */
+    public function getVehicles(): Collection { return $this->vehicles; }
+
+    public function addVehicle(Vehicle $vehicle): static
     {
-        $this->firstName = $firstName;
+        if (!$this->vehicles->contains($vehicle)) {
+            $this->vehicles->add($vehicle);
+            $vehicle->setOwner($this);
+        }
         return $this;
     }
 
-    public function getLastName(): ?string
+    public function removeVehicle(Vehicle $vehicle): static
     {
-        return $this->lastName;
-    }
-
-    public function setLastName(string $lastName): static
-    {
-        $this->lastName = $lastName;
-        return $this;
-    }
-
-    public function getPhone(): ?string
-    {
-        return $this->phone;
-    }
-
-    public function setPhone(?string $phone): static
-    {
-        $this->phone = $phone;
-        return $this;
-    }
-
-    public function getAverageRating(): ?float
-    {
-        return $this->averageRating;
-    }
-
-    public function setAverageRating(?float $averageRating): static
-    {
-        $this->averageRating = $averageRating;
-        return $this;
-    }
-
-    public function isVerifiedDriver(): ?bool
-    {
-        return $this->isVerifiedDriver;
-    }
-
-    public function setIsVerifiedDriver(bool $isVerifiedDriver): static
-    {
-        $this->isVerifiedDriver = $isVerifiedDriver;
-        return $this;
-    }
-
-    public function getCreatedAt(): ?\DateTimeImmutable
-    {
-        return $this->createdAt;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
-    {
-        $this->createdAt = $createdAt;
+        if ($this->vehicles->removeElement($vehicle)) {
+            if ($vehicle->getOwner() === $this) {
+                $vehicle->setOwner(null);
+            }
+        }
         return $this;
     }
 }
