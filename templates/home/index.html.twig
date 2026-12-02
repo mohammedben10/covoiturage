@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rechercher un trajet{% endblock %}
+
+{% block body %}
+<h1 class="mb-4">Trouvez votre covoiturage</h1>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <select name="from" class="form-select" required>
+            <option value="">Départ</option>
+            {% for c in cities %}
+                <option value="{{ c.id }}" {{ from and from.id == c.id ? 'selected' }}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="to" class="form-select" required>
+            <option value="">Arrivée</option>
+            {% for c in cities %}
+                <option value="{{ c.id }}" {{ to and to.id == c.id ? 'selected' }}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <input type="date" name="date" class="form-control" value="{{ date }}" required>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Rechercher</button>
+    </div>
+</form>
+
+{% if searched %}
+    {% if results is empty %}
+        <div class="alert alert-warning">Aucun trajet trouvé pour cette date.</div>
+    {% endif %}
+    {% for r in results %}
+        <div class="card mb-3 shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">
+                        {{ r.fromStop.city.name }} → {{ r.toStop.city.name }}
+                    </h5>
+                    <div class="text-muted">
+                        Départ {{ r.fromStop.arrivalAt|date('d/m/Y H:i') }}
+                        · Arrivée {{ r.toStop.arrivalAt|date('H:i') }}
+                    </div>
+                    <div>
+                        Conducteur : <strong>{{ r.trip.driver.firstName }}</strong>
+                        · {{ r.trip.vehicle.brand }} {{ r.trip.vehicle.model }}
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div class="fs-4 fw-bold">{{ r.price }} MAD</div>
+                    <a class="btn btn-success" href="#">Réserver</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% endif %}
+{% endblock %}

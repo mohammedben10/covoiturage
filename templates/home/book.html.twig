@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réserver un trajet{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1>Réserver : {{ trip.stops.first.city.name }} ➔ {{ trip.stops.last.city.name }}</h1>
+    <p>Places disponibles sur tout le trajet : <strong>{{ freeSeats }}</strong></p>
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label">Monter à :</label>
+            <select name="from_stop" class="form-select" required>
+                {% for i in 0..(stops|length - 2) %}
+                    <option value="{{ stops[i].id }}">{{ stops[i].city.name }} ({{ stops[i].arrivalAt|date('H:i') }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Descendre à :</label>
+            <select name="to_stop" class="form-select" required>
+                {% for i in 1..(stops|length - 1) %}
+                    <option value="{{ stops[i].id }}">{{ stops[i].city.name }} ({{ stops[i].arrivalAt|date('H:i') }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Nombre de places :</label>
+            <input type="number" name="seats" value="1" min="1" max="{{ freeSeats }}" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-success">Confirmer la réservation</button>
+        <a href="{{ path('app_home') }}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+{% endblock %}
