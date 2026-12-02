@@ -2,10 +2,9 @@
 
 namespace App\Entity;
 
-use App\Repository\TripStopRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: TripStopRepository::class)]
+#[ORM\Entity]
 #[ORM\UniqueConstraint(name: 'uniq_trip_stop_order', columns: ['trip_id', 'stop_order'])]
 class TripStop
 {
